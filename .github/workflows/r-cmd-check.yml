@@ -1,0 +1,28 @@
+name: R CMD check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -leo pipefail {0}
+    steps:
+    - uses: actions/checkout@v7
+    - uses: mamba-org/setup-micromamba@v3
+      with:
+        environment-file: environment.yml
+    - name: Install linkcell
+      working-directory: ${{ runner.temp }}
+      run: |
+        git clone --depth 1 --branch v0.8.7 https://github.com/d-SEAMS/linkcell.git
+        meson setup linkcell/build linkcell \
+          --prefix "$CONDA_PREFIX" --libdir lib --buildtype release \
+          -Dwith_tests=false -Dwith_examples=false -Dwith_gpulite=disabled
+        meson install -C linkcell/build
+    - name: Check the package
+      run: Rscript -e 'rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "warning")'
