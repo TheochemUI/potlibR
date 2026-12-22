@@ -1,4 +1,4 @@
-# potlibR 1.1.0
+# potlibR (development version)
 
 * `energy_forces()` evaluates fourteen potentials of the
   [rgpot](https://github.com/OmniPotentRPC/rgpot) library, with a choice of
