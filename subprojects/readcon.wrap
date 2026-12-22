@@ -1,7 +1,0 @@
-[wrap-git]
-directory=readCon
-url=https://github.com/HaoZeke/readCon.git
-revision=6a978b8
-
-[provide]
-readcon=git

@@ -1,9 +1,50 @@
-export R_ROOT=$(Rscript -e 'R.home()' | sed -e 's/^\[1\] "//' -e 's/"$//')
-meson setup bbdir --prefix ${R_ROOT} --wipe
-meson compile -C bbdir
-meson install -C bbdir
+#!/bin/sh
+# Finds rgpot, linkcell and readcon-core with pkg-config and writes
+# src/Makevars.
+set -eu
 
-cp -f "$(pwd)/bbdir/Makevars" "$(pwd)/src/Makevars"
+PKG_CONFIG="${PKG_CONFIG:-pkg-config}"
+
+fail() {
+    echo "configure: $*" >&2
+    exit 1
+}
+
+command -v "$PKG_CONFIG" >/dev/null 2>&1 ||
+    fail "pkg-config is needed to find rgpot, linkcell and readcon-core."
+
+for module in "rgpot >= 3.8" "linkcell >= 0.7" "readcon-core >= 0.27"; do
+    "$PKG_CONFIG" --print-errors --exists "$module" ||
+        fail "$module was not found. The readme says how to install it." \
+            "When it is installed already, add the directory of its .pc file" \
+            "to PKG_CONFIG_PATH."
+done
+
+cflags=$("$PKG_CONFIG" --cflags rgpot readcon-core)
+case " $cflags " in
+*" -DRGPOT_HAS_FORTRAN_POTS"*) ;;
+*)
+    fail "this rgpot was built without its Fortran potentials." \
+        "Build it with the Meson option with_fortran_pots=enabled."
+    ;;
+esac
+
+libs=$("$PKG_CONFIG" --libs rgpot readcon-core)
+for module in rgpot readcon-core; do
+    libs="$libs -Wl,-rpath,$("$PKG_CONFIG" --variable=libdir "$module")"
+done
+
+# rgpot does not link linkcell. It opens the shared library when it first
+# searches for neighbours, so the package has to know the path.
+case "$(uname -s)" in
+Darwin) linkcell=liblinkcell.dylib ;;
+*) linkcell=liblinkcell.so ;;
+esac
+linkcell="$("$PKG_CONFIG" --variable=libdir linkcell)/$linkcell"
+test -f "$linkcell" || fail "the shared library $linkcell is missing."
+
+sed -e "s|@CFLAGS@|$cflags|" -e "s|@LIBS@|$libs|" \
+    -e "s|@LINKCELL@|$linkcell|" src/Makevars.in >src/Makevars
 
 # Emacs Stuff (cross platform)
 # Local Variables:

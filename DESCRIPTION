@@ -1,15 +1,31 @@
 Package: potlibR
 Type: Package
-Title: Bindings to the potlib library
-Version: 1.0
-Date: 2023-07-24
-Author: Rohit Goswami
-Maintainer: Rohit Goswami <rog32@hi.is>
-Description: A package meant to interface with a variety of potentials including those of eON
-License: MIT
-Imports: cpp11
-LinkingTo: 
-    cpp11,
-RoxygenNote: 7.2.3
-SystemRequirements: C++17
+Title: Bindings to the 'rgpot' Library of Interatomic Potentials
+Version: 1.1.0
+Authors@R:
+    person("Rohit", "Goswami", email = "rog32@hi.is",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0002-2393-8056"))
+Description: Evaluates the energy, the forces and the stress of a set of atoms
+    with the interatomic potentials of the 'rgpot' library, among them
+    Lennard-Jones, Morse, effective medium theory, Sutton-Chen, embedded atom
+    and silicon potentials. Coordinates come from a data frame or from a 'con'
+    file of the 'eOn' program, which is read with the 'readcon-core' library.
+License: MIT + file LICENSE
+URL: https://github.com/TheochemUI/potlibR
+BugReports: https://github.com/TheochemUI/potlibR/issues
+Encoding: UTF-8
+SystemRequirements: C++20, pkg-config, rgpot (>= 3.8), linkcell (>= 0.7),
+    readcon-core (>= 0.27)
+Depends:
+    R (>= 4.2.0)
+Imports:
+    jsonlite
+LinkingTo:
+    cpp11
+Suggests:
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0

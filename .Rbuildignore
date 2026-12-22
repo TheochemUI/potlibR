@@ -1,0 +1,9 @@
+^\.github$
+^\.gitignore$
+^\.pre-commit-config\.yaml$
+^LICENSE\.md$
+^environment\.yml$
+^readme\.org$
+^src/\.clang-format$
+^src/\.gitignore$
+^src/Makevars$
