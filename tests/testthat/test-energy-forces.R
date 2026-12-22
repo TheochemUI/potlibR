@@ -211,6 +211,9 @@ test_that("forces are derivatives of the energy", {
 })
 
 test_that("stresses are derivatives of the energy", {
+  # Some potentials give the stress only in later versions of rgpot than 3.8,
+  # and EDIP and WaterH in none so far. The list says which of them do.
+  #
   # Crystals in a sheared cell. The cutoffs lie between two shells of
   # neighbours, because energy or force would jump there.
   shear <- rbind(c(1, 0, 0), c(0.03, 1.01, 0), c(-0.02, 0.01, 0.99))
@@ -220,23 +223,36 @@ test_that("stresses are derivatives of the energy", {
     atoms
   }
   diamond <- rbind(c(0, 0, 0), c(1, 1, 1) / 4)
-  silicon <- sheared(5.43, 2, 14, diamond)
+  crystalline <- sheared(5.43, 2, 14, diamond)
   platinum <- sheared(3.92, 3, 78)
-  for (case in list(
-    list(
-      "LJ", sheared(5.26, 3, 18), 3 * 5.26 * shear,
-      list(u0 = 0.0104, psi = 3.4, cutoff = 7.4, switch_width = 1)
-    ),
+  argon <- sheared(5.26, 3, 18)
+  smooth <- list(u0 = 0.0104, psi = 3.4, cutoff = 7.4, switch_width = 1)
+  cases <- list(
+    list("LJ", argon, 3 * 5.26 * shear, smooth),
+    list("LJCluster", argon, 3 * 5.26 * shear, smooth),
     list("Morse", platinum, 3 * 3.92 * shear, list(cutoff = 4.35)),
+    list("EMT", displaced(copper), diag(cube)),
     list("ZBL", sheared(3.2, 2, 79), 2 * 3.2 * shear),
     list(
       "SuttonChen", platinum, 3 * 3.92 * shear,
       list(epsilon = 1.98330e-2, a = 3.92, cutoff = 4.35, periodic = TRUE)
     ),
-    list("SWSi", silicon, 2 * 5.43 * shear),
-    list("TersoffSi", silicon, 2 * 5.43 * shear)
-  )) {
+    list("CuH2", displaced(copper_hydrogen), diag(copper_hydrogen_cell)),
+    list("SWSi", crystalline, 2 * 5.43 * shear),
+    list("TersoffSi", crystalline, 2 * 5.43 * shear),
+    list("EDIP", crystalline, 2 * 5.43 * shear),
+    list("LenoskySi", displaced(silicon), diag(cube)),
+    list("EAMAl", displaced(aluminium), diag(cube)),
+    list("FeHe", displaced(iron), diag(cube)),
+    list("WaterH", displaced(water(2.5)), diag(cube))
+  )
+  potentials <- available_potentials()
+  expect_identical(vapply(cases, `[[`, "", 1), potentials$name)
+  for (case in cases[potentials$stress]) {
     expect_lt(do.call(stress_deviation, case), 1, label = case[[1]])
+  }
+  for (case in cases[!potentials$stress]) {
+    expect_null(do.call(energy_forces, case)$stress, label = case[[1]])
   }
 })
 
@@ -320,8 +336,7 @@ test_that("coordinates, cell and results have the units asked for", {
   expect_error(energy(energy_unit = NA), "unit of energy must be a name")
 })
 
-test_that("stress needs a potential that gives it and a cell", {
-  expect_null(energy_forces("EDIP", silicon, cube)$stress)
+test_that("stress needs a cell", {
   expect_null(energy_forces("LJCluster", cluster)$stress)
   expect_null(energy_forces("ZBL", cluster)$stress)
   result <- energy_forces("ZBL", displaced(cluster), cluster_cell)

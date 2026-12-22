@@ -61,9 +61,9 @@ Energies can be in \code{"eV"}, \code{"meV"}, \code{"hartree"}, \code{"rydberg"}
 
 \section{Periodic cells}{
 
-A periodic potential uses the nearest image of each atom. The cell should
-therefore be wider than twice the cutoff of the potential in every direction.
-Repeat a smaller cell first.
+Some of the periodic potentials use only the nearest image of each atom. The
+cell should therefore be wider than twice the cutoff of the potential in
+every direction. Repeat a smaller cell first.
 }
 
 \section{Fixed atoms}{

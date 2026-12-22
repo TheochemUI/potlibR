@@ -11,10 +11,11 @@ test_that("every potential is listed", {
     potentials$name[!potentials$periodic],
     c("LJCluster", "ZBL", "SuttonChen")
   )
-  expect_identical(
-    potentials$name[potentials$stress],
-    c("LJ", "Morse", "ZBL", "SuttonChen", "SWSi", "TersoffSi")
-  )
+  # Later versions of rgpot than 3.8 add to these.
+  expect_identical(setdiff(
+    c("LJ", "Morse", "ZBL", "SuttonChen", "SWSi", "TersoffSi"),
+    potentials$name[potentials$stress]
+  ), character())
   expect_identical(potentials$elements[potentials$name == "LJ"], "any")
   expect_identical(potentials$elements[potentials$name == "CuH2"], "H, Cu")
 })

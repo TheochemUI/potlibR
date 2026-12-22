@@ -135,6 +135,13 @@ template <class Config> std::vector<Field<Config>> lennard_jones_fields() {
   };
 }
 
+// Since version 3.9, rgpot gives the stress only when it is requested.
+template <class Input> void request_stress(Input &in) {
+  if constexpr (requires { in.compute_stress; }) {
+    in.compute_stress = true;
+  }
+}
+
 const std::vector<Entry> &potentials() {
   using namespace rgpot;
   using namespace rgpot::fortranpots;
@@ -297,12 +304,13 @@ energy_forces_(std::string potential, cpp11::list values,
   const Entry &found = find(potential);
   check_elements(found, numbers);
   std::vector<double> forces(positions.size());
-  const rgpot::ForceInput in{
+  rgpot::ForceInput in{
       .nAtoms = static_cast<size_t>(numbers.size()),
       .pos = REAL(positions.data()),
       .atmnrs = INTEGER(numbers.data()),
       .box = Rf_isNull(cell) ? nullptr : REAL(cell),
   };
+  request_stress(in);
   rgpot::ForceOut out{.F = forces.data()};
   found.evaluate(values, in, &out);
   cpp11::writable::list result{"energy"_nm = out.energy, "forces"_nm = forces,

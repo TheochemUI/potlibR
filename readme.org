@@ -52,6 +52,9 @@ available_potentials()[c("name", "elements", "periodic", "stress")]
 14     WaterH                              H, O     TRUE  FALSE
 #+end_example
 
+This is the list with ~rgpot~ 3.8. Later versions give the stress of more
+potentials.
+
 Coordinates are in angstrom and energies in eV, unless ~length_unit~ and
 ~energy_unit~ say otherwise. Parameters keep the units that
 ~potential_parameters()~ lists.

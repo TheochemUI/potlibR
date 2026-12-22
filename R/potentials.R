@@ -89,9 +89,9 @@ potential_parameters <- function(potential) {
 #' `"m"`. Upper and lower case do not differ, so `"MeV"` means `"meV"`.
 #'
 #' @section Periodic cells:
-#' A periodic potential uses the nearest image of each atom. The cell should
-#' therefore be wider than twice the cutoff of the potential in every direction.
-#' Repeat a smaller cell first.
+#' Some of the periodic potentials use only the nearest image of each atom. The
+#' cell should therefore be wider than twice the cutoff of the potential in
+#' every direction. Repeat a smaller cell first.
 #'
 #' @section Fixed atoms:
 #' The forces are the derivatives of the energy for every atom, also for atoms
