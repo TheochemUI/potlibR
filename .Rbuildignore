@@ -4,6 +4,7 @@
 ^LICENSE\.md$
 ^environment\.yml$
 ^README\.org$
+^SECURITY\.md$
 ^src/\.clang-format$
 ^src/\.gitignore$
 ^src/Makevars$
