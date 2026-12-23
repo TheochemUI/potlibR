@@ -1,32 +1,31 @@
 # To use:
 #
-#   $ micromamba create -f environment.yml  # `micromamba` works too for this command
-#   $ micromamba activate readcon_dev
+#   $ micromamba create -f environment.yml
+#   $ micromamba activate potlibR_dev
 #
 name: potlibR_dev
 channels:
   - conda-forge
 dependencies:
   - compilers
-  - clang
+  - make
+  - pkg-config
+  # The libraries
+  - rgpot >=3.8
+  - readcon-core >=0.27
+  # To build linkcell, which is not on conda-forge
+  - git
   - meson
   - ninja
-  - cmake
-  - pkg-config
-  # Potlib dep
-  - openblas
-  - gfortran
-  # (pinned)
-  - eigen==3.4.0
-  # (libs)
-  - fmt
-  - spdlog
+  - rust
   # For the R bindings
+  - r-base >=4.2
   - r-cpp11
+  - r-jsonlite
   - r-devtools
+  - r-rcmdcheck
   # For linting
   - r-styler
   - r-lintr
-  - r-codemeta
   # Interactive R
   - radian

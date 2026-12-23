@@ -1,11 +1,130 @@
 * About
-This is a companion repository to the [[https://github.com/TheochemUI/potlib][potlib]] project, containing ~R~ bindings.
-** Development
-*** Setup and Build
+An ~R~ interface to [[https://github.com/OmniPotentRPC/rgpot][rgpot]], a library of interatomic potentials. ~potlibR~ gives
+the energy, the forces and, where the potential has it, the stress of a set of
+atoms. The atoms come from a data frame or from a con file of [[https://eondocs.org][eOn]], which is read
+with [[https://github.com/lode-org/readcon-core][readcon-core]].
+
+* Installation
+The package needs R 4.2 or newer, a C++20 compiler and three libraries that
+~pkg-config~ can find:
+- ~rgpot~ 3.8 or newer with its Fortran potentials,
+- ~readcon-core~ 0.27 or newer,
+- [[https://github.com/d-SEAMS/linkcell][linkcell]] 0.7 or newer, with which ~rgpot~ searches for neighbours.
+
+The first two are on conda-forge, and so are the tools to build the third. In a
+checkout of this repository:
 #+begin_src bash
 micromamba create -f environment.yml
 micromamba activate potlibR_dev
-RScript -e 'devtools::install(".")'
+git clone --depth 1 --branch v0.8.7 https://github.com/d-SEAMS/linkcell.git ../linkcell
+meson setup ../linkcell/build ../linkcell \
+  --prefix "$CONDA_PREFIX" --libdir lib --buildtype release \
+  -Dwith_tests=false -Dwith_examples=false -Dwith_gpulite=disabled
+meson install -C ../linkcell/build
+R CMD INSTALL .
+#+end_src
+When the libraries are elsewhere, add the directories of their ~.pc~ files to
+~PKG_CONFIG_PATH~ before the last command.
+
+* Usage
+** Potentials
+These are the potentials with their default parameters:
+#+begin_src R
+library(potlibR)
+available_potentials()[c("name", "elements", "periodic", "stress")]
+#+end_src
+
+#+begin_example
+         name                          elements periodic stress
+1          LJ                               any     TRUE   TRUE
+2   LJCluster                               any    FALSE  FALSE
+3       Morse                               any     TRUE   TRUE
+4         EMT H, Mg, Al, Ni, Cu, Pd, Ag, Pt, Au     TRUE  FALSE
+5         ZBL                               any    FALSE   TRUE
+6  SuttonChen                               any    FALSE   TRUE
+7        CuH2                             H, Cu     TRUE  FALSE
+8        SWSi                                Si     TRUE   TRUE
+9   TersoffSi                             C, Si     TRUE   TRUE
+10       EDIP                                Si     TRUE  FALSE
+11  LenoskySi                                Si     TRUE  FALSE
+12      EAMAl                                Al     TRUE  FALSE
+13       FeHe                            He, Fe     TRUE  FALSE
+14     WaterH                              H, O     TRUE  FALSE
+#+end_example
+
+This is the list with ~rgpot~ 3.8. Later versions give the stress of more
+potentials.
+
+Coordinates are in angstrom and energies in eV, unless ~length_unit~ and
+~energy_unit~ say otherwise. Parameters keep the units that
+~potential_parameters()~ lists.
+#+begin_src R
+# Two argon atoms at the minimum of a Lennard-Jones potential
+argon <- data.frame(x = c(0, 2^(1 / 6) * 3.4), y = 0, z = 0, atmNum = 18)
+energy_forces("LJCluster", argon,
+  parameters = list(u0 = 0.0104, psi = 3.4, cutoff = 12),
+  energy_unit = "kJ/mol"
+)$energy
+#+end_src
+
+#+begin_example
+[1] -1.001372
+#+end_example
+
+** Con files
+~read_con()~ returns the header, the cell and the atoms of a frame.
+~energy_forces()~ takes the cell and the unit of length from it.
+#+begin_src R
+path <- system.file("extdata", "cuh2.con", package = "potlibR")
+frame <- read_con(path)
+frame$atom_data[c("symbol", "x", "y", "z", "is_fixed")]
+energy_forces("CuH2", frame)[c("energy", "forces")]
+#+end_src
+
+#+begin_example
+  symbol         x         y        z is_fixed
+1     Cu 0.6394027 0.9048474 6.975165     TRUE
+2     Cu 3.1965204 0.9041743 6.975478     TRUE
+3      H 8.9836323 9.9470350 7.835569    FALSE
+4      H 7.6408018 9.9470311 7.835570    FALSE
+$energy
+[1] -2.71141
+
+$forces
+             x             y             z
+[1,]  1.491941 -3.927306e-04  1.826060e-04
+[2,] -1.491941  3.927306e-04 -1.826060e-04
+[3,] -4.911865 -1.394422e-05  4.799004e-06
+[4,]  4.911865  1.394422e-05 -4.799004e-06
+
+#+end_example
+
+~read_con_frames()~ reads all frames of a file, such as those of a path between
+two states:
+#+begin_src R
+frames <- read_con_frames(path)
+vapply(frames, function(frame) energy_forces("CuH2", frame)$energy, 0)
+#+end_src
+
+#+begin_example
+[1] -2.711410 -1.657221 -1.634755
+#+end_example
+
+* Development
+#+begin_src bash
+# Run the tests
+Rscript -e 'devtools::test()'
+# Run all checks of the package
+Rscript -e 'rcmdcheck::rcmdcheck(args = "--no-manual")'
+# Write the manual pages again after a change to their comments
+Rscript -e 'devtools::document()'
+#+end_src
+After a change to a C++ function with the mark ~[[cpp11::register]]~, write the
+registration of these functions again. This needs the package ~decor~, which is
+on CRAN but not on conda-forge.
+#+begin_src bash
+Rscript -e 'install.packages("decor", repos = "https://cloud.r-project.org")'
+Rscript -e 'cpp11::cpp_register()'
 #+end_src
 *** Local Linting
 A ~pre-commit~ job is setup on CI to enforce consistent styles, so it is best to

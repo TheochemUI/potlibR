@@ -1,10 +1,5 @@
-# Added
-!/subprojects/{potlib,readcon}.wrap
 # These are generated
-/subprojects/*
 Makevars
-cpp11.R
-cpp11.cpp
 *.tmp
 
 # Created by https://www.toptal.com/developers/gitignore/api/r

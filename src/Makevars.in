@@ -1,8 +1,6 @@
-CXX_STD = CXX17
+CXX_STD = CXX20
 
 # On macOS, with conda, we need disable_availability
 # https://conda-forge.org/docs/maintainer/knowledge_base.html#newer-c-features-with-old-sdk
-PKG_CPPFLAGS = -D_LIBCPP_DISABLE_AVAILABILITY
-PKG_CPPFLAGS += @EIGEN_INC@
-PKG_LDFLAGS = -L@RLIB_PATH@
-PKG_LIBS = -lpot -lcuh2 -lreadcon
+PKG_CPPFLAGS = -D_LIBCPP_DISABLE_AVAILABILITY @CFLAGS@ -DLINKCELL_LIBRARY='"@LINKCELL@"'
+PKG_LIBS = @LIBS@
