@@ -111,20 +111,17 @@ vapply(frames, function(frame) energy_forces("CuH2", frame)$energy, 0)
 #+end_example
 
 * Development
+The commands with ~devtools~ write the registration of the C++ functions that
+have the mark ~[[cpp11::register]]~ again, so a change to them needs no step of
+its own. They need the package ~decor~, which is on CRAN but not on conda-forge.
 #+begin_src bash
+Rscript -e 'install.packages("decor", repos = "https://cloud.r-project.org")'
 # Run the tests
 Rscript -e 'devtools::test()'
 # Run all checks of the package
 Rscript -e 'rcmdcheck::rcmdcheck(args = "--no-manual")'
 # Write the manual pages again after a change to their comments
 Rscript -e 'devtools::document()'
-#+end_src
-After a change to a C++ function with the mark ~[[cpp11::register]]~, write the
-registration of these functions again. This needs the package ~decor~, which is
-on CRAN but not on conda-forge.
-#+begin_src bash
-Rscript -e 'install.packages("decor", repos = "https://cloud.r-project.org")'
-Rscript -e 'cpp11::cpp_register()'
 #+end_src
 *** Local Linting
 A ~pre-commit~ job is setup on CI to enforce consistent styles, so it is best to
