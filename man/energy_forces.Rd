@@ -56,7 +56,8 @@ coordinates and its cell are converted. The results are in \code{energy_unit} an
 
 Energies can be in \code{"eV"}, \code{"meV"}, \code{"hartree"}, \code{"rydberg"}, \code{"kJ/mol"},
 \code{"kcal/mol"} or \code{"J"}, and lengths in \code{"angstrom"}, \code{"bohr"}, \code{"nm"} or
-\code{"m"}. Upper and lower case do not differ, so \code{"MeV"} means \code{"meV"}.
+\code{"m"}. Write them as they are here: rgpot up to version 3.10 does not
+distinguish upper and lower case and takes \code{"MeV"} for \code{"meV"}.
 }
 
 \section{Periodic cells}{

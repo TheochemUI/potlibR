@@ -86,7 +86,8 @@ potential_parameters <- function(potential) {
 #'
 #' Energies can be in `"eV"`, `"meV"`, `"hartree"`, `"rydberg"`, `"kJ/mol"`,
 #' `"kcal/mol"` or `"J"`, and lengths in `"angstrom"`, `"bohr"`, `"nm"` or
-#' `"m"`. Upper and lower case do not differ, so `"MeV"` means `"meV"`.
+#' `"m"`. Write them as they are here: rgpot up to version 3.10 does not
+#' distinguish upper and lower case and takes `"MeV"` for `"meV"`.
 #'
 #' @section Periodic cells:
 #' Some of the periodic potentials use only the nearest image of each atom. The
