@@ -3,7 +3,10 @@ name: R CMD check
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
+
+permissions:
+  contents: read
 
 jobs:
   check:
