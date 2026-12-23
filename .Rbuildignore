@@ -3,7 +3,7 @@
 ^\.pre-commit-config\.yaml$
 ^LICENSE\.md$
 ^environment\.yml$
-^readme\.org$
+^README\.org$
 ^src/\.clang-format$
 ^src/\.gitignore$
 ^src/Makevars$
