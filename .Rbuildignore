@@ -2,6 +2,7 @@
 ^\.github$
 ^\.gitignore$
 ^\.pre-commit-config\.yaml$
+^CHANGELOG\.md$
 ^LICENSE\.md$
 ^README\.org$
 ^SECURITY\.md$
