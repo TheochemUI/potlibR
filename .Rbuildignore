@@ -1,10 +1,12 @@
+^\.editorconfig$
 ^\.github$
 ^\.gitignore$
 ^\.pre-commit-config\.yaml$
 ^LICENSE\.md$
-^environment\.yml$
 ^README\.org$
 ^SECURITY\.md$
+^cog\.toml$
+^environment\.yml$
 ^src/\.clang-format$
 ^src/\.gitignore$
 ^src/Makevars$
