@@ -396,6 +396,10 @@ test_that("invalid cells are errors", {
     expect_error(energy(cell), "3 by 3 matrix")
   }
   expect_error(energy(NULL), "'Morse' potential is periodic and needs a 'cell'")
+  expect_error(
+    energy_forces("SuttonChen", cluster, parameters = list(periodic = TRUE)),
+    "'SuttonChen' potential is periodic and needs a 'cell'"
+  )
   expect_error(energy(c(20, 20, 0)), "needs a 'cell' with a volume")
   flat <- rbind(c(1, 2, 3), c(4, 5, 6), c(5, 7, 9))
   expect_error(energy(flat), "needs a 'cell' with a volume")

@@ -176,6 +176,13 @@ test_that("a periodic potential refuses a frame with an open direction", {
   )
   expect_no_error(energy_forces("Morse", frame, cell = c(10, 10, 40)))
   expect_no_error(energy_forces("ZBL", frame))
+
+  # A parameter decides whether the Sutton-Chen potential is periodic.
+  expect_no_error(energy_forces("SuttonChen", frame))
+  expect_error(
+    energy_forces("SuttonChen", frame, parameters = list(periodic = TRUE)),
+    "periodic in all directions and the frame is"
+  )
 })
 
 test_that("every frame of a file can be read", {
